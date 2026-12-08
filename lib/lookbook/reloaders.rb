@@ -28,10 +28,12 @@ module Lookbook
 
     def register_changes(changes)
       reloader = reloaders.find { |reloader| reloader.watching?(changes) }
-      reloader.last_changes = changes if reloader
+      reloader&.add_changes(changes)
     end
 
     class Reloader
+      CHANGE_TYPES = [:modified, :added, :removed].freeze
+
       delegate :execute, :execute_if_updated, :updated?, to: :file_watcher
 
       attr_reader :name, :directories, :extensions, :callback
@@ -43,6 +45,17 @@ module Lookbook
         @extensions = extensions
         @callback = callback
         @last_changes = nil
+        @changes_mutex = Mutex.new
+      end
+
+      # Merges a batch of changes into the ones not reloaded yet, so that
+      # every batch received between two reloads gets applied. Each path
+      # keeps its latest change, except that a path added or modified after
+      # an earlier change is reported as modified.
+      def add_changes(changes)
+        @changes_mutex.synchronize do
+          @last_changes = merge_changes(@last_changes, changes)
+        end
       end
 
       def watching?(changes)
@@ -66,8 +79,27 @@ module Lookbook
         end
 
         @_file_watcher ||= FileWatcher.new([], to_watch) do
-          callback.call(@last_changes)
-          @last_changes = nil
+          changes = @changes_mutex.synchronize do
+            @last_changes.tap { @last_changes = nil }
+          end
+          callback.call(changes)
+        end
+      end
+
+      def merge_changes(*batches)
+        changes_by_path = {}
+        batches.compact.each do |batch|
+          CHANGE_TYPES.each do |type|
+            Array(batch[type]).each do |path|
+              path = path.to_s
+              changes_by_path[path] = (changes_by_path.key?(path) && type != :removed) ? :modified : type
+            end
+          end
+        end
+        return if changes_by_path.empty?
+
+        CHANGE_TYPES.to_h do |type|
+          [type, changes_by_path.filter_map { |path, path_type| path if path_type == type }]
         end
       end
     end
