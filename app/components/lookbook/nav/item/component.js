@@ -1,4 +1,7 @@
+import { observeSize } from "@helpers/layout";
+
 export default function navItemComponent({ id, matchers }) {
+  let revealObserver;
   matchers = matchers.map((matcher) =>
     matcher.replace(/\s/g, "").toLowerCase()
   );
@@ -20,10 +23,27 @@ export default function navItemComponent({ id, matchers }) {
       return !this.$refs.link;
     },
 
+    destroy() {
+      revealObserver?.disconnect();
+    },
+
     checkActive() {
+      revealObserver?.disconnect();
       this.active =
         this.$refs.link &&
         window.location.pathname === this.$refs.link.getAttribute("href");
+
+      if (this.active) {
+        const link = this.$refs.link;
+        const block = link.getClientRects().length ? "nearest" : "center";
+        this.$dispatch("nav:reveal");
+        // Closed folders can take another frame to reveal their children.
+        revealObserver = observeSize(link, ({ height }) => {
+          if (!height) return;
+          revealObserver.disconnect();
+          link.scrollIntoView({ block });
+        });
+      }
     },
 
     toggle() {
