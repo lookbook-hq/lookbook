@@ -5,6 +5,30 @@ RSpec.describe "preview navigation", type: :system do
     visit lookbook_home_path
   end
 
+  describe "direct links" do
+    it "reveals the selected scenario in the sidebar" do
+      path = lookbook_inspect_path("standard/default")
+      visit path
+
+      expect(page).to have_css("#previews-nav a[href='#{path}']", visible: true) do |link|
+        link.evaluate_script(<<~JS)
+          (() => {
+            const row = this.getBoundingClientRect();
+            const sidebar = this.closest(".overflow-auto").getBoundingClientRect();
+            return row.top >= sidebar.top && row.bottom <= sidebar.bottom;
+          })()
+        JS
+      end
+    end
+
+    it "expands the parent directory of a single-scenario preview" do
+      path = lookbook_inspect_path("nested/standard/default")
+      visit path
+
+      expect(page).to have_css("#previews-nav a[href='#{path}']", visible: true)
+    end
+  end
+
   context "preview without annotations" do
     context "with multiple scenarios" do
       let(:preview) { Lookbook::Engine.previews.find_by_id(:unannotated) }

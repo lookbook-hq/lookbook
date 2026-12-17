@@ -8259,7 +8259,7 @@ function $12b7aa006b8a97e1$var$toCamel(s) {
 }
 
 
-var $c9dfaeb25bf110ce$exports = {};
+var $f6a57d3b149d876e$exports = {};
 var $cbd28b10fa9798c7$exports = {};
 
 $parcel$defineInteropFlag($cbd28b10fa9798c7$exports);
@@ -11773,16 +11773,6 @@ function $cbd28b10fa9798c7$export$2e2bcd8739ae039() {
 }
 
 
-var $99486586f6691564$exports = {};
-
-$parcel$defineInteropFlag($99486586f6691564$exports);
-
-$parcel$export($99486586f6691564$exports, "default", () => $99486586f6691564$export$2e2bcd8739ae039);
-function $99486586f6691564$export$2e2bcd8739ae039() {
-    return {};
-}
-
-
 var $47a1c62621be0c54$exports = {};
 
 $parcel$defineInteropFlag($47a1c62621be0c54$exports);
@@ -11869,6 +11859,16 @@ function $e398acaded942bbe$export$2e2bcd8739ae039(targetSelector) {
             if (this.observer) this.observer.disconnect();
         }
     };
+}
+
+
+var $99486586f6691564$exports = {};
+
+$parcel$defineInteropFlag($99486586f6691564$exports);
+
+$parcel$export($99486586f6691564$exports, "default", () => $99486586f6691564$export$2e2bcd8739ae039);
+function $99486586f6691564$export$2e2bcd8739ae039() {
+    return {};
 }
 
 
@@ -12748,11 +12748,11 @@ function $6d64716f0b34fdf4$export$2e2bcd8739ae039(store) {
 }
 
 
-$c9dfaeb25bf110ce$exports = {
+$f6a57d3b149d876e$exports = {
     "button": $cbd28b10fa9798c7$exports,
-    "code": $99486586f6691564$exports,
     "copy_button": $47a1c62621be0c54$exports,
     "dimensions_display": $e398acaded942bbe$exports,
+    "code": $99486586f6691564$exports,
     "embed_code_dropdown": $216ef7001f59f21d$exports,
     "filter": $e9904a14dabf652d$exports,
     "nav": $d92d9d5253f84566$exports,
@@ -13797,7 +13797,9 @@ var $9b24cbeb3a465447$exports = {};
 $parcel$defineInteropFlag($9b24cbeb3a465447$exports);
 
 $parcel$export($9b24cbeb3a465447$exports, "default", () => $9b24cbeb3a465447$export$2e2bcd8739ae039);
+
 function $9b24cbeb3a465447$export$2e2bcd8739ae039({ id: id, matchers: matchers }) {
+    let revealObserver;
     matchers = matchers.map((matcher)=>matcher.replace(/\s/g, "").toLowerCase());
     return {
         filteredOut: false,
@@ -13811,8 +13813,25 @@ function $9b24cbeb3a465447$export$2e2bcd8739ae039({ id: id, matchers: matchers }
         get isCollection () {
             return !this.$refs.link;
         },
+        destroy () {
+            revealObserver?.disconnect();
+        },
         checkActive () {
+            revealObserver?.disconnect();
             this.active = this.$refs.link && window.location.pathname === this.$refs.link.getAttribute("href");
+            if (this.active) {
+                const link = this.$refs.link;
+                const block = link.getClientRects().length ? "nearest" : "center";
+                this.$dispatch("nav:reveal");
+                // Closed folders can take another frame to reveal their children.
+                revealObserver = (0, $7ecd1fc3a6b35e5c$export$a2214cc2adb2dc44)(link, ({ height: height })=>{
+                    if (!height) return;
+                    revealObserver.disconnect();
+                    link.scrollIntoView({
+                        block: block
+                    });
+                });
+            }
         },
         toggle () {
             this.toggleOpen(id);
@@ -13961,7 +13980,7 @@ const $22969b543678f572$var$prefix = window.APP_NAME;
 // Components
 (0, $caa9439642c6336c$export$2e2bcd8739ae039).data("app", (0, $5792afa4170ed552$export$2e2bcd8739ae039));
 [
-    $c9dfaeb25bf110ce$exports,
+    $f6a57d3b149d876e$exports,
     $6178ee12f80cbf68$exports,
     $d56e5cced44001d2$exports
 ].forEach((scripts)=>{

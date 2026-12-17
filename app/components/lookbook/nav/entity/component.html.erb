@@ -25,7 +25,7 @@
   <% end %>
   
   <% if children? %>
-    <ul x-ref="items" x-show="open" x-cloak>
+    <ul x-ref="items" x-show="open" x-on:nav:reveal="if (!open) toggle()" x-cloak>
       <%= safe_join(children) %>
     </ul>
   <% end %>  
