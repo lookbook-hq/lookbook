@@ -65,7 +65,7 @@
     "alpinejs": "^3.15.3",
     "autoprefixer": "^10.4.24",
     "iframe-resizer": "^4.3.2",
-    "js-cookie": "^3.0.5",
+    "js-cookie": "^3.0.8",
     "loglevel": "^1.9.2",
     "loglevel-plugin-prefix": "^0.8.4",
     "lucide-static": "^1.7.0",
